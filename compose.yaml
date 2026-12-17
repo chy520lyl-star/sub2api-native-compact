@@ -1,0 +1,41 @@
+x-gateway: &gateway
+  build: .
+  restart: unless-stopped
+  read_only: true
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,size=16m
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  pids_limit: 64
+  healthcheck:
+    test:
+      - CMD
+      - python
+      - -c
+      - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=3)"
+    interval: 30s
+    timeout: 5s
+    retries: 3
+    start_period: 5s
+  networks:
+    - sub2api
+
+services:
+  compact-gateway-a:
+    <<: *gateway
+    environment:
+      UPSTREAM_BASE_URL: ${PROVIDER_A_BASE_URL:?Set PROVIDER_A_BASE_URL in .env}
+      GATEWAY_PORT: "8080"
+
+  compact-gateway-b:
+    <<: *gateway
+    environment:
+      UPSTREAM_BASE_URL: ${PROVIDER_B_BASE_URL:?Set PROVIDER_B_BASE_URL in .env}
+      GATEWAY_PORT: "8080"
+
+networks:
+  sub2api:
+    external: true
+    name: ${SUB2API_NETWORK:?Set SUB2API_NETWORK in .env}

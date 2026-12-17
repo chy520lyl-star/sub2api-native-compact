@@ -1,0 +1,26 @@
+# Local configuration, account data and credentials
+.env
+.env.*
+!.env.example
+account-origins*.json
+compose.override.y*ml
+compose.local.y*ml
+*.key
+*.pem
+*.p12
+*.pfx
+*.log
+*.db
+*.sqlite*
+secrets/
+
+# Build outputs and editor files
+/turn-proxy
+/native-compact-proxy
+/sub2api-native-compact
+*.exe
+*.test
+*.out
+.vscode/
+.idea/
+.DS_Store
